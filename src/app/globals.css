@@ -1,0 +1,296 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+
+@theme inline {
+  --font-sans: "Manrope", sans-serif;
+  --font-heading: "Manrope", sans-serif;
+
+  /* PIXIOLA BRAND COLORS */
+  --color-pixiola-black: #080808;
+  --color-pixiola-dark: #111111;
+  --color-pixiola-orange: #F36B21;
+  --color-pixiola-orange-hover: #E85B12;
+  --color-pixiola-orange-light: #FFF0E8;
+
+  /* BACKGROUND COLORS */
+  --color-pixiola-bg-light: #F7F7F5;
+  --color-pixiola-bg-white: #FFFFFF;
+  --color-pixiola-bg-dark: #080808;
+  --color-pixiola-bg-surface: #F0F0EE;
+
+  /* TEXT COLORS */
+  --color-pixiola-text-main: #171717;
+  --color-pixiola-text-muted: #777777;
+  --color-pixiola-text-subtle: #A0A0A0;
+  --color-pixiola-text-light: #F7F7F5;
+
+  /* BORDER COLORS */
+  --color-pixiola-border: #E5E5E5;
+  --color-pixiola-border-light: #EEEEEC;
+  --color-pixiola-border-dark: #292929;
+
+  /* SHADCN THEME VARIABLES */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* SIDEBAR */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* CHART COLORS */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  /* BORDER RADIUS */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+
+:root {
+  --background: #F7F7F5;
+  --foreground: #171717;
+
+  --card: #FFFFFF;
+  --card-foreground: #171717;
+
+  --popover: #FFFFFF;
+  --popover-foreground: #171717;
+
+  --primary: #F36B21;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #F0F0EE;
+  --secondary-foreground: #171717;
+
+  --muted: #F0F0EE;
+  --muted-foreground: #777777;
+
+  --accent: #FFF0E8;
+  --accent-foreground: #E85B12;
+
+  --destructive: #DC2626;
+
+  --border: #E5E5E5;
+  --input: #E5E5E5;
+  --ring: #F36B21;
+
+  --chart-1: #F36B21;
+  --chart-2: #171717;
+  --chart-3: #777777;
+  --chart-4: #F6A477;
+  --chart-5: #D9D9D5;
+
+  --radius: 0.625rem;
+
+  /* SIDEBAR */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #171717;
+  --sidebar-primary: #F36B21;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #FFF0E8;
+  --sidebar-accent-foreground: #E85B12;
+  --sidebar-border: #E5E5E5;
+  --sidebar-ring: #F36B21;
+}
+
+.dark {
+  --background: #080808;
+  --foreground: #F7F7F5;
+
+  --card: #111111;
+  --card-foreground: #F7F7F5;
+
+  --popover: #111111;
+  --popover-foreground: #F7F7F5;
+
+  --primary: #F36B21;
+  --primary-foreground: #FFFFFF;
+
+  --secondary: #1A1A1A;
+  --secondary-foreground: #F7F7F5;
+
+  --muted: #1A1A1A;
+  --muted-foreground: #A0A0A0;
+
+  --accent: #29180F;
+  --accent-foreground: #F36B21;
+
+  --destructive: #EF4444;
+
+  --border: #292929;
+  --input: #292929;
+  --ring: #F36B21;
+
+  --chart-1: #F36B21;
+  --chart-2: #F7F7F5;
+  --chart-3: #A0A0A0;
+  --chart-4: #F6A477;
+  --chart-5: #454545;
+
+  /* SIDEBAR */
+  --sidebar: #111111;
+  --sidebar-foreground: #F7F7F5;
+  --sidebar-primary: #F36B21;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #29180F;
+  --sidebar-accent-foreground: #F36B21;
+  --sidebar-border: #292929;
+  --sidebar-ring: #F36B21;
+}
+
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    scroll-padding-top: 90px;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+    letter-spacing: -0.04em;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+
+.global-pos {
+  @apply w-full max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12;
+}
+
+
+
+.pixiola-gradient {
+  background: linear-gradient(135deg,
+      #F36B21 0%,
+      #E85B12 100%);
+}
+
+.pixiola-text-gradient {
+  background: linear-gradient(135deg,
+      #F36B21 0%,
+      #FF9A5C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+
+::selection {
+  background: #F36B21;
+  color: #FFFFFF;
+}
+
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080808;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #F36B21;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #E85B12;
+}
+
+
+
+:focus-visible {
+  outline: 2px solid #F36B21;
+  outline-offset: 4px;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
