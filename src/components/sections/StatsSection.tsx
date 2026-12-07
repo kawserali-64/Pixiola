@@ -2,6 +2,9 @@
 
 import Image from "next/image";
 import { MotionConfig, motion } from "framer-motion";
+import statsGlobeImg from "../../../public/images/stats-globe.png";
+import statsHandImg from "../../../public/images/stats-hand.png";
+import statsStarImg from "../../../public/images/stats-star.png";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -192,18 +195,16 @@ export default function StatsSection() {
             >
               {/* Inner white frame holding 3D hand + spinning golden star */}
               <div className="flex flex-1 items-center justify-center rounded-[20px] bg-white px-4 py-6 sm:py-8 lg:rounded-[22px]">
-                <div className="relative aspect-square w-[190px] sm:w-[215px] md:w-[190px] lg:w-[235px] xl:w-[260px]">
+                <div className="relative aspect-square w-[195px] sm:w-[220px] md:w-[195px] lg:w-[240px] xl:w-[265px]">
                   <Image
-                    src="/images/stats-hand.png"
+                    src={statsHandImg}
                     alt="3D hand holding a golden star"
-                    width={461}
-                    height={460}
-                    className="h-full w-full object-contain select-none"
+                    className="pointer-events-none absolute inset-x-0 bottom-[9%] h-auto w-full object-contain select-none"
                     priority={false}
                   />
-                  <div className="pointer-events-none absolute top-[2%] left-[21%] aspect-square w-[56%]">
+                  <div className="pointer-events-none absolute top-[14%] left-[32%] w-[52%]">
                     <motion.div
-                      animate={{ rotate: 360, y: [0, -8, 0] }}
+                      animate={{ rotate: 360, y: [0, -4, 0] }}
                       transition={{
                         rotate: {
                           duration: 7,
@@ -211,19 +212,17 @@ export default function StatsSection() {
                           ease: "linear",
                         },
                         y: {
-                          duration: 2.8,
+                          duration: 2.6,
                           repeat: Infinity,
                           ease: "easeInOut",
                         },
                       }}
-                      className="h-full w-full"
+                      className="h-auto w-full"
                     >
                       <Image
-                        src="/images/stats-star.png"
+                        src={statsStarImg}
                         alt=""
-                        width={264}
-                        height={264}
-                        className="h-full w-full object-contain drop-shadow-[0_12px_14px_rgba(200,115,20,0.22)] select-none"
+                        className="h-auto w-full object-contain drop-shadow-[0_12px_16px_rgba(200,115,20,0.24)] select-none"
                       />
                     </motion.div>
                   </div>
@@ -273,10 +272,8 @@ export default function StatsSection() {
                   className="h-full w-full"
                 >
                   <Image
-                    src="/images/stats-globe.png"
+                    src={statsGlobeImg}
                     alt=""
-                    width={880}
-                    height={890}
                     className="h-full w-full object-contain drop-shadow-[0_12px_26px_rgba(0,0,0,0.18)] select-none"
                   />
                 </motion.div>
