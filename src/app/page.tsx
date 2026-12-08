@@ -3,6 +3,7 @@ import CreativeGallerySection from "@/components/sections/CreativeGallerySection
 import HeroSection from "@/components/sections/HeroSection";
 import IntroSection from "@/components/sections/IntroSection";
 import PortfolioSection from "@/components/sections/PortfolioSection";
+import ProjectInquirySection from "@/components/sections/ProjectInquirySection";
 import StatsSection from "@/components/sections/StatsSection";
 import TeamSection from "@/components/sections/TeamSection";
 import TestimonialsSection from "@/components/sections/TestimonialsSection";
@@ -18,6 +19,7 @@ export default function Home() {
       <TeamSection />
       <TestimonialsSection />
       <CreativeGallerySection />
+      <ProjectInquirySection />
     </main>
   );
 }

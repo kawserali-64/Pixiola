@@ -282,6 +282,11 @@
   outline-offset: 4px;
 }
 
+.inquiry-field:focus {
+  border: 2px solid #F36B21;
+  outline: none;
+}
+
 
 @media (prefers-reduced-motion: reduce) {
 
