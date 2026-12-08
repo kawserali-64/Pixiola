@@ -1,4 +1,5 @@
 import CapabilitiesSection from "@/components/sections/CapabilitiesSection";
+import CreativeGallerySection from "@/components/sections/CreativeGallerySection";
 import HeroSection from "@/components/sections/HeroSection";
 import IntroSection from "@/components/sections/IntroSection";
 import PortfolioSection from "@/components/sections/PortfolioSection";
@@ -16,6 +17,7 @@ export default function Home() {
       <CapabilitiesSection />
       <TeamSection />
       <TestimonialsSection />
+      <CreativeGallerySection />
     </main>
   );
 }
