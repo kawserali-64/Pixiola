@@ -1,13 +1,41 @@
 "use client";
 
 import Image from "next/image";
-import { MotionConfig, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
+import { useEffect, useState } from "react";
 import waveImg from "../../../public/images/capabilities-wave.png";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const WAVE_SLOTS = ["slot-1", "slot-2", "slot-3", "slot-4"] as const;
+const SERVICE_PHRASES = [
+  "DESIGN,",
+  "2D/3D MOTION DESIGN.",
+  "WEB DEVELOPMENT,",
+  "DIGITAL MARKETING,",
+  "SEO.",
+] as const;
 
 export default function CapabilitiesSection() {
+  const [serviceIndex, setServiceIndex] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      return;
+    }
+
+    const intervalId = window.setInterval(() => {
+      setServiceIndex((currentIndex) => (currentIndex + 1) % SERVICE_PHRASES.length);
+    }, 2600);
+
+    return () => window.clearInterval(intervalId);
+  }, [prefersReducedMotion]);
+
   return (
     <MotionConfig reducedMotion="user">
       <section
@@ -106,8 +134,36 @@ export default function CapabilitiesSection() {
               className="font-heading max-w-[420px] text-[clamp(1.125rem,3.6vw,1.375rem)] leading-[1.24] font-normal tracking-[-0.02em] text-pixiola-text-light uppercase sm:max-w-[480px] sm:text-[clamp(1.2rem,2.1vw,1.5rem)] lg:max-w-[520px] lg:text-[clamp(1.25rem,1.75vw,1.6875rem)] xl:max-w-[560px]"
             >
               BEYOND TRADE SHOW GRAPHICS, WE HELP YOUR BUSINESS GROW THROUGH
-              BRANDING DESIGN, 2D/3D MOTION DESIGN. WEB DEVELOPMENT, DIGITAL
-              MARKETING, SEO.
+              BRANDING
+              {prefersReducedMotion ? (
+                <span aria-hidden="true" className="mt-1 block">
+                  DESIGN, 2D/3D MOTION DESIGN. WEB DEVELOPMENT, DIGITAL
+                  MARKETING, SEO.
+                </span>
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="relative mt-1 block h-[1.24em] overflow-hidden"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={SERVICE_PHRASES[serviceIndex]}
+                      initial={{ opacity: 0, y: "110%" }}
+                      animate={{ opacity: 1, y: "0%" }}
+                      exit={{ opacity: 0, y: "-110%" }}
+                      transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+                      className="absolute inset-0 block whitespace-nowrap"
+                    >
+                      {SERVICE_PHRASES[serviceIndex]}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+              )}
+              <span className="sr-only">
+                {" "}
+                DESIGN, 2D/3D MOTION DESIGN. WEB DEVELOPMENT, DIGITAL
+                MARKETING, SEO.
+              </span>
             </motion.p>
           </div>
         </div>
