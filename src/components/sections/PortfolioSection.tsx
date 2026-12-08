@@ -186,17 +186,17 @@ export default function PortfolioSection() {
                 type="button"
                 onClick={() => stepBy(-1)}
                 aria-label="Previous project"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-pixiola-border bg-white text-pixiola-text-main transition-all duration-200 hover:border-pixiola-black hover:bg-pixiola-black hover:text-white active:scale-95 sm:h-11 sm:w-11"
+                className="group flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-pixiola-border bg-white text-pixiola-text-main transition-all duration-200 hover:border-pixiola-orange hover:bg-pixiola-orange hover:text-pixiola-black focus-visible:border-pixiola-orange focus-visible:bg-pixiola-orange focus-visible:text-pixiola-black active:scale-95 sm:h-11 sm:w-11"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
               </button>
               <button
                 type="button"
                 onClick={() => stepBy(1)}
                 aria-label="Next project"
-                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-pixiola-black bg-pixiola-black text-white transition-all duration-200 hover:border-pixiola-orange hover:bg-pixiola-orange active:scale-95 sm:h-11 sm:w-11"
+                className="group flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-pixiola-black bg-pixiola-black text-white transition-all duration-200 hover:border-pixiola-orange hover:bg-pixiola-orange hover:text-pixiola-black focus-visible:border-pixiola-orange focus-visible:bg-pixiola-orange focus-visible:text-pixiola-black active:scale-95 sm:h-11 sm:w-11"
               >
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
             </div>
           </div>
@@ -391,8 +391,8 @@ export default function PortfolioSection() {
                 aria-current={active ? "true" : undefined}
                 className={`cursor-pointer rounded-full px-3.5 py-1.5 text-[10px] font-medium tracking-[0.06em] uppercase transition-all duration-300 sm:text-[11px] ${
                   active
-                    ? "bg-pixiola-black text-white shadow-sm"
-                    : "bg-[#F2F2F0] text-pixiola-text-muted hover:bg-[#E7E7E4] hover:text-pixiola-text-main"
+                    ? "bg-pixiola-orange text-white shadow-sm"
+                    : "bg-[#F2F2F0] text-pixiola-text-muted hover:bg-pixiola-orange hover:text-white"
                 }`}
               >
                 {item.title}
