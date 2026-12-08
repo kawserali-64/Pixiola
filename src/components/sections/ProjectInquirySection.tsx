@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import AnimatedOrangeCore from "@/components/AnimatedOrangeCore";
 
 interface InquiryPreview {
   fullName: string;
@@ -137,15 +138,19 @@ export default function ProjectInquirySection() {
                   </label>
                 </div>
 
-                <button
+                <motion.button
                   type="submit"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
                   className="group mt-7 flex w-full cursor-pointer items-center justify-between rounded-full border border-pixiola-black bg-pixiola-black py-1.5 pr-1.5 pl-5 text-left text-[9px] font-medium tracking-[0.04em] text-white uppercase transition-colors hover:bg-pixiola-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixiola-orange sm:mt-8 sm:pl-6 sm:text-[10px]"
                 >
                   <span>PREVIEW PROJECT INQUIRY</span>
-                  <span className="flex h-9 w-12 items-center justify-center rounded-full bg-white text-pixiola-black transition-transform duration-300 group-hover:translate-x-0.5 sm:h-10 sm:w-14">
-                    <ArrowRight className="h-4 w-4" />
+                  <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full text-white sm:h-10 sm:w-10">
+                    <AnimatedOrangeCore duration={3.6} />
+                    <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 sm:h-[18px] sm:w-[18px]" />
                   </span>
-                </button>
+                </motion.button>
 
                 <AnimatePresence initial={false}>
                   {preview && (
