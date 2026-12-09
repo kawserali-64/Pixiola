@@ -10,7 +10,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Pixiola — Trade Show & Brand Design Studio",
+  title: "Pixiola",
   description:
     "Creative studio specializing in exhibition stand design, trade show graphics, 3D/2D motion design, branding, digital marketing, and web development.",
 };
