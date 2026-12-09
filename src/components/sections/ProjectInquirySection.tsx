@@ -1,7 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { useRef, useState, type FormEvent } from "react";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import AnimatedOrangeCore from "@/components/AnimatedOrangeCore";
 import {
@@ -21,12 +28,34 @@ const STEP_LABELS = ["What do you need?", "How big is the project?", "Your conta
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export default function ProjectInquirySection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
   const [step, setStep] = useState(0);
   const [service, setService] = useState("");
   const [projectSize, setProjectSize] = useState("");
   const [preview, setPreview] = useState<InquiryPreview | null>(null);
   const [isSending, setIsSending] = useState(false);
   const [submitError, setSubmitError] = useState("");
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const formRotateX = useTransform(
+    scrollYProgress,
+    [0, 0.55, 1],
+    shouldReduceMotion ? [0, 0, 0] : [9, 0, -5]
+  );
+  const formRotateY = useTransform(
+    scrollYProgress,
+    [0, 0.55, 1],
+    shouldReduceMotion ? [0, 0, 0] : [-6, 0, 4]
+  );
+  const formZ = useTransform(
+    scrollYProgress,
+    [0, 0.55, 1],
+    shouldReduceMotion ? [0, 0, 0] : [-70, 0, -24]
+  );
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -80,6 +109,7 @@ export default function ProjectInquirySection() {
   return (
     <MotionConfig reducedMotion="user">
       <section
+        ref={sectionRef}
         id="contact"
         aria-labelledby="project-inquiry-heading"
         className="w-full bg-pixiola-bg-white pt-4 pb-20 sm:pt-8 sm:pb-24 md:pb-28 lg:pb-32"
@@ -108,6 +138,13 @@ export default function ProjectInquirySection() {
             </motion.div>
 
             <motion.div
+              style={{
+                rotateX: formRotateX,
+                rotateY: formRotateY,
+                z: formZ,
+                transformPerspective: 1200,
+                transformOrigin: "left center",
+              }}
               initial={{ opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}

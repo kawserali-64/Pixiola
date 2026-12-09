@@ -7,6 +7,8 @@ import {
   MotionConfig,
   motion,
   useReducedMotion,
+  useScroll,
+  useTransform,
 } from "framer-motion";
 import { ArrowLeft, ArrowRight, Expand, X } from "lucide-react";
 
@@ -63,6 +65,7 @@ function getCircularOffset(index: number, activeIndex: number, total: number) {
 }
 
 export default function PortfolioSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const shouldReduceMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(2); // Start centered on VHR so 2 cards flank each side
   const [isHovered, setIsHovered] = useState(false);
@@ -71,6 +74,26 @@ export default function PortfolioSection() {
     rx: 0,
     ry: 0,
   });
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start 92%", "start 45%"],
+  });
+  const stageScale = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [1, 1] : [0.92, 1]
+  );
+  const stageY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [40, 0]
+  );
+  const stageRotateX = useTransform(
+    scrollYProgress,
+    [0, 0.58, 1],
+    shouldReduceMotion ? [0, 0, 0] : [9, 0, -5]
+  );
 
   const directionRef = useRef<1 | -1>(1);
   const lastManualInteractionRef = useRef<number>(0);
@@ -152,6 +175,7 @@ export default function PortfolioSection() {
   return (
     <MotionConfig reducedMotion="user">
       <section
+        ref={sectionRef}
         aria-label="Pixiola Portfolio Showcase"
         className="w-full overflow-x-clip bg-pixiola-bg-white pb-20 sm:pb-24 md:pb-28 lg:pb-32"
       >
@@ -203,18 +227,25 @@ export default function PortfolioSection() {
         </div>
 
         {/* Interactive 3D Coverflow Stage */}
-        <div
+        <motion.div
           role="region"
           aria-roledescription="carousel"
           aria-label="Exhibition stand designs"
           tabIndex={0}
+          style={{
+            scale: stageScale,
+            y: stageY,
+            rotateX: stageRotateX,
+            transformPerspective: 1300,
+            transformOrigin: "center center",
+          }}
           onKeyDown={handleStageKeyDown}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => {
             setIsHovered(false);
             setTilt({ rx: 0, ry: 0 });
           }}
-          className="relative mx-auto w-full max-w-[1760px] px-2 outline-none select-none sm:px-6"
+          className="relative mx-auto w-full max-w-[1760px] px-2 outline-none will-change-transform select-none sm:px-6"
         >
           <motion.div
             drag="x"
@@ -324,7 +355,6 @@ export default function PortfolioSection() {
                       fill
                       sizes="(max-width: 640px) 82vw, (max-width: 1024px) 58vw, 680px"
                       className="pointer-events-none object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                      priority={index < 3}
                     />
 
                     {/* Subtle dark veil on side cards so the center card commands focus */}
@@ -376,7 +406,7 @@ export default function PortfolioSection() {
               );
             })}
           </motion.div>
-        </div>
+        </motion.div>
 
         {/* Interactive selector pills / dots */}
         <div className="mx-auto mt-4 flex max-w-[1640px] flex-wrap items-center justify-center gap-2 px-5 sm:mt-6">
@@ -405,7 +435,6 @@ export default function PortfolioSection() {
         <p className="sr-only" aria-live="polite">
           Showing {activeItem.title}: {activeItem.category}
         </p>
-
         {/* Full-resolution lightbox preview */}
         <AnimatePresence>
           {lightboxItem && lightboxIndex !== null && (

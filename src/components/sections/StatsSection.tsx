@@ -1,12 +1,61 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { MotionConfig, motion } from "framer-motion";
+import {
+  MotionConfig,
+  animate,
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import statsGlobeImg from "../../../public/images/stats-globe.png";
 import statsHandImg from "../../../public/images/stats-hand.png";
 import statsStarImg from "../../../public/images/stats-star.png";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+function AnimatedStatValue({
+  target,
+  decimals = 0,
+  suffix = "",
+}: {
+  target: number;
+  decimals?: number;
+  suffix?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.4 });
+  const shouldReduceMotion = useReducedMotion();
+  const [display, setDisplay] = useState(
+    decimals > 0 ? target.toFixed(decimals) : String(target)
+  );
+
+  useEffect(() => {
+    if (!isInView || shouldReduceMotion) return;
+
+    const controls = animate(0, target, {
+      duration: 1.35,
+      ease: EASE_OUT_EXPO,
+      onUpdate: (latest) => {
+        setDisplay(
+          decimals > 0 ? latest.toFixed(decimals) : String(Math.round(latest))
+        );
+      },
+    });
+    return () => controls.stop();
+  }, [decimals, isInView, shouldReduceMotion, target]);
+
+  return (
+    <span ref={ref} className="tabular-nums">
+      {display}
+      {suffix}
+    </span>
+  );
+}
 
 const TUFT_BUTTONS: readonly { cx: number; cy: number }[] = [
   { cx: 120, cy: 62 },
@@ -177,31 +226,110 @@ function ChesterfieldSofa() {
 }
 
 export default function StatsSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 30,
+    restDelta: 0.001,
+  });
+
+  const leftCardY = useTransform(
+    smoothProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [14, -12]
+  );
+  const rightTopY = useTransform(
+    smoothProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [20, -12]
+  );
+  const rightBottomY = useTransform(
+    smoothProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [8, -16]
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <section
+        ref={sectionRef}
         aria-label="Pixiola Statistics"
         className="w-full bg-pixiola-bg-white pb-20 sm:pb-24 md:pb-28 lg:pb-32"
       >
         <div className="mx-auto w-full max-w-[1640px] px-5 sm:px-8 md:px-10 lg:px-14 xl:px-16">
-          <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-12 md:grid-rows-2 lg:gap-6">
+          <div
+            style={{ perspective: 1400, transformStyle: "preserve-3d" }}
+            className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-12 md:grid-rows-2 lg:gap-6"
+          >
             {/* Card 1: 4.9/5 Fiverr Reviews (tall left card) */}
             <motion.article
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              style={{ y: leftCardY }}
+              initial={{
+                opacity: 0,
+                x: shouldReduceMotion ? 0 : -38,
+                scale: shouldReduceMotion ? 1 : 0.95,
+                rotateX: shouldReduceMotion ? 0 : 8,
+                rotateY: shouldReduceMotion ? 0 : -14,
+                z: shouldReduceMotion ? 0 : -90,
+              }}
+              whileInView={{
+                opacity: 1,
+                x: 0,
+                scale: 1,
+                rotateX: 0,
+                rotateY: 0,
+                z: 0,
+              }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
-              className="group flex flex-col justify-between rounded-[26px] bg-[#F4F4F3] p-4 sm:p-5 md:col-span-4 md:row-span-2 lg:rounded-[30px] lg:p-6"
+              transition={{
+                type: "spring",
+                stiffness: 115,
+                damping: 21,
+                mass: 0.85,
+              }}
+              className="group flex flex-col justify-between rounded-[26px] bg-[#F4F4F3] p-4 will-change-transform sm:p-5 md:col-span-4 md:row-span-2 lg:rounded-[30px] lg:p-6"
             >
               {/* Inner white frame holding 3D hand + spinning golden star */}
               <div className="flex flex-1 items-center justify-center rounded-[20px] bg-white px-4 py-6 sm:py-8 lg:rounded-[22px]">
                 <div className="relative aspect-square w-[195px] sm:w-[220px] md:w-[195px] lg:w-[240px] xl:w-[265px]">
-                  <Image
-                    src={statsHandImg}
-                    alt="3D hand holding a golden star"
-                    className="pointer-events-none absolute inset-x-0 bottom-[9%] h-auto w-full object-contain select-none"
-                    priority={false}
-                  />
+                  <motion.div
+                    initial={{
+                      opacity: 0,
+                      y: 22,
+                      scale: shouldReduceMotion ? 1 : 0.86,
+                      rotateX: shouldReduceMotion ? 0 : 12,
+                      z: shouldReduceMotion ? 0 : -50,
+                    }}
+                    whileInView={{
+                      opacity: 1,
+                      y: 0,
+                      scale: 1,
+                      rotateX: 0,
+                      z: 0,
+                    }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 105,
+                      damping: 18,
+                      delay: 0.16,
+                    }}
+                    style={{ transformPerspective: 900 }}
+                    className="pointer-events-none absolute inset-x-0 bottom-[9%]"
+                  >
+                    <Image
+                      src={statsHandImg}
+                      alt="3D hand holding a golden star"
+                      sizes="(max-width: 639px) 195px, (max-width: 767px) 220px, (max-width: 1023px) 195px, (max-width: 1279px) 240px, 265px"
+                      className="h-auto w-full object-contain select-none"
+                    />
+                  </motion.div>
                   <div className="pointer-events-none absolute top-[14%] left-[32%] w-[52%]">
                     <motion.div
                       animate={{ rotate: 360, y: [0, -4, 0] }}
@@ -222,6 +350,7 @@ export default function StatsSection() {
                       <Image
                         src={statsStarImg}
                         alt=""
+                        sizes="(max-width: 639px) 102px, (max-width: 767px) 115px, (max-width: 1023px) 102px, (max-width: 1279px) 125px, 138px"
                         className="h-auto w-full object-contain drop-shadow-[0_12px_16px_rgba(200,115,20,0.24)] select-none"
                       />
                     </motion.div>
@@ -232,7 +361,7 @@ export default function StatsSection() {
               {/* Metric text */}
               <div className="px-2 pt-5 pb-1 sm:pt-6">
                 <p className="font-heading text-[clamp(2.25rem,3.6vw,3.35rem)] leading-none font-light tracking-[-0.03em] text-pixiola-text-main">
-                  4.9/5
+                  <AnimatedStatValue target={4.9} decimals={1} suffix="/5" />
                 </p>
                 <p className="mt-2.5 text-[10px] font-medium tracking-[0.02em] text-[#4A4A4A] uppercase sm:text-[11px]">
                   700+ FIVERR REVIEWS
@@ -242,15 +371,36 @@ export default function StatsSection() {
 
             {/* Card 2: 1000+ International Projects Completed */}
             <motion.article
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              style={{ y: rightTopY }}
+              initial={{
+                opacity: 0,
+                x: shouldReduceMotion ? 0 : 52,
+                scale: shouldReduceMotion ? 1 : 0.94,
+                rotateX: shouldReduceMotion ? 0 : -6,
+                rotateY: shouldReduceMotion ? 0 : 14,
+                z: shouldReduceMotion ? 0 : -100,
+              }}
+              whileInView={{
+                opacity: 1,
+                x: 0,
+                scale: 1,
+                rotateX: 0,
+                rotateY: 0,
+                z: 0,
+              }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: 0.08, ease: EASE_OUT_EXPO }}
-              className="relative flex min-h-[190px] flex-col justify-end overflow-hidden rounded-[26px] bg-[#F4F4F3] p-6 sm:min-h-[215px] sm:p-8 md:col-span-8 md:min-h-[220px] lg:min-h-[245px] lg:rounded-[30px] lg:p-10 xl:min-h-[265px]"
+              transition={{
+                type: "spring",
+                stiffness: 110,
+                damping: 20,
+                mass: 0.85,
+                delay: 0.12,
+              }}
+              className="relative flex min-h-[190px] flex-col justify-end overflow-hidden rounded-[26px] bg-[#F4F4F3] p-6 will-change-transform sm:min-h-[215px] sm:p-8 md:col-span-8 md:min-h-[220px] lg:min-h-[245px] lg:rounded-[30px] lg:p-10 xl:min-h-[265px]"
             >
               <div className="relative z-10 max-w-[52%]">
                 <p className="font-heading text-[clamp(2.25rem,3.6vw,3.35rem)] leading-none font-light tracking-[-0.03em] text-pixiola-text-main">
-                  1000+
+                  <AnimatedStatValue target={1000} suffix="+" />
                 </p>
                 <p className="mt-2.5 text-[10px] font-medium tracking-[0.02em] text-[#4A4A4A] uppercase sm:text-[11px]">
                   INTERNATIONAL PROJECTS COMPLETED
@@ -263,34 +413,80 @@ export default function StatsSection() {
                 className="pointer-events-none absolute top-[4%] -right-[16%] aspect-square w-[250px] sm:top-[4%] sm:-right-[10%] sm:w-[330px] md:-right-[13%] md:w-[350px] lg:top-[3%] lg:-right-[9%] lg:w-[420px] xl:top-[3%] xl:-right-[7%] xl:w-[470px]"
               >
                 <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{
-                    duration: 28,
-                    repeat: Infinity,
-                    ease: "linear",
+                  initial={{
+                    opacity: 0,
+                    scale: shouldReduceMotion ? 1 : 0.84,
+                    rotateY: shouldReduceMotion ? 0 : 20,
+                    z: shouldReduceMotion ? 0 : -55,
                   }}
+                  whileInView={{
+                    opacity: 1,
+                    scale: 1,
+                    rotateY: 0,
+                    z: 0,
+                  }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 100,
+                    damping: 19,
+                    delay: 0.2,
+                  }}
+                  style={{ transformPerspective: 900 }}
                   className="h-full w-full"
                 >
-                  <Image
-                    src={statsGlobeImg}
-                    alt=""
-                    className="h-full w-full object-contain drop-shadow-[0_12px_26px_rgba(0,0,0,0.18)] select-none"
-                  />
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 42,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    className="h-full w-full"
+                  >
+                    <Image
+                      src={statsGlobeImg}
+                      alt=""
+                      sizes="(max-width: 639px) 250px, (max-width: 767px) 330px, (max-width: 1023px) 350px, (max-width: 1279px) 420px, 470px"
+                      className="h-full w-full object-contain drop-shadow-[0_12px_26px_rgba(0,0,0,0.18)] select-none"
+                    />
+                  </motion.div>
                 </motion.div>
               </div>
             </motion.article>
 
             {/* Card 3: 8+ Years of Experience */}
             <motion.article
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              style={{ y: rightBottomY }}
+              initial={{
+                opacity: 0,
+                x: shouldReduceMotion ? 0 : 56,
+                scale: shouldReduceMotion ? 1 : 0.94,
+                rotateX: shouldReduceMotion ? 0 : 8,
+                rotateY: shouldReduceMotion ? 0 : -13,
+                z: shouldReduceMotion ? 0 : -90,
+              }}
+              whileInView={{
+                opacity: 1,
+                x: 0,
+                scale: 1,
+                rotateX: 0,
+                rotateY: 0,
+                z: 0,
+              }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.6, delay: 0.16, ease: EASE_OUT_EXPO }}
-              className="group relative flex min-h-[190px] flex-col justify-end overflow-hidden rounded-[26px] bg-[#F4F4F3] p-6 sm:min-h-[215px] sm:p-8 md:col-span-8 md:min-h-[220px] lg:min-h-[245px] lg:rounded-[30px] lg:p-10 xl:min-h-[265px]"
+              transition={{
+                type: "spring",
+                stiffness: 105,
+                damping: 19,
+                mass: 0.85,
+                delay: 0.24,
+              }}
+              className="group relative flex min-h-[190px] flex-col justify-end overflow-hidden rounded-[26px] bg-[#F4F4F3] p-6 will-change-transform sm:min-h-[215px] sm:p-8 md:col-span-8 md:min-h-[220px] lg:min-h-[245px] lg:rounded-[30px] lg:p-10 xl:min-h-[265px]"
             >
               <div className="relative z-10 max-w-[55%]">
                 <p className="font-heading text-[clamp(2.25rem,3.6vw,3.35rem)] leading-none font-light tracking-[-0.03em] text-pixiola-text-main">
-                  8+
+                  <AnimatedStatValue target={8} suffix="+" />
                 </p>
                 <p className="mt-2.5 text-[10px] font-medium tracking-[0.02em] text-[#4A4A4A] uppercase sm:text-[11px]">
                   YEARS OF EXPERIENCE
@@ -300,10 +496,30 @@ export default function StatsSection() {
               {/* Animated 3D Chesterfield tufted leather armchair */}
               <motion.div
                 aria-hidden="true"
-                initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                initial={{
+                  opacity: 0,
+                  y: 22,
+                  scale: 0.9,
+                  rotateX: shouldReduceMotion ? 0 : 16,
+                  rotateY: shouldReduceMotion ? 0 : -14,
+                  z: shouldReduceMotion ? 0 : -55,
+                }}
+                whileInView={{
+                  opacity: 1,
+                  y: 0,
+                  scale: 1,
+                  rotateX: 0,
+                  rotateY: 0,
+                  z: 0,
+                }}
                 viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.75, delay: 0.2, ease: EASE_OUT_EXPO }}
+                transition={{
+                  type: "spring",
+                  stiffness: 105,
+                  damping: 18,
+                  delay: 0.3,
+                }}
+                style={{ transformPerspective: 900 }}
                 className="pointer-events-none absolute -right-[2%] -bottom-[6%] w-[185px] sm:right-[1%] sm:-bottom-[6%] sm:w-[235px] md:right-[1%] md:-bottom-[6%] md:w-[245px] lg:right-[3%] lg:-bottom-[7%] lg:w-[295px] xl:right-[4%] xl:-bottom-[7%] xl:w-[325px]"
               >
                 <motion.div

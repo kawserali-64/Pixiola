@@ -1,7 +1,13 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
-import { MotionConfig, motion } from "framer-motion";
+import { Fragment, useRef, type ReactNode } from "react";
+import {
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import AnimatedOrangeCore from "@/components/AnimatedOrangeCore";
 
@@ -21,25 +27,44 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 function AnimatedHighlight({
   children,
   delay = 0,
+  reducedMotion = false,
 }: {
   children: ReactNode;
   delay?: number;
+  reducedMotion?: boolean;
 }) {
   return (
     <motion.span
-      initial={{ backgroundPosition: "0% 50%" }}
-      animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
+      initial={
+        reducedMotion
+          ? false
+          : {
+              opacity: 0,
+              filter: "blur(8px)",
+              backgroundPosition: "100% 50%",
+            }
+      }
+      animate={
+        reducedMotion
+          ? { backgroundPosition: "50% 50%" }
+          : {
+              opacity: 1,
+              filter: "blur(0px)",
+              backgroundPosition: ["100% 50%", "0% 50%", "100% 50%"],
+            }
+      }
       transition={{
-        duration: 5.5,
-        delay,
-        repeat: Infinity,
-        ease: "easeInOut",
+        opacity: { duration: 0.7, delay, ease: EASE_OUT_EXPO },
+        filter: { duration: 0.7, delay, ease: EASE_OUT_EXPO },
+        backgroundPosition: reducedMotion
+          ? { duration: 0 }
+          : { duration: 3.6, delay, repeat: Infinity, ease: "easeInOut" },
       }}
-      className="inline box-decoration-clone bg-clip-text text-transparent"
+      className="inline font-extrabold box-decoration-clone bg-clip-text text-transparent"
       style={{
         backgroundImage:
-          "linear-gradient(110deg, #F36B21 0%, #FF9A5C 32%, #E85B12 64%, #F36B21 100%)",
-        backgroundSize: "220% 100%",
+          "linear-gradient(110deg, #F36B21 0%, #FFB17D 28%, #E85B12 52%, #FF9A5C 74%, #F36B21 100%)",
+        backgroundSize: "240% 100%",
       }}
     >
       {children}
@@ -69,9 +94,39 @@ function PixiolaWordmark() {
 }
 
 export default function HeroSection() {
+  const heroRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const headlineY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [0, -48]
+  );
+  const headlineOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.78],
+    shouldReduceMotion ? [1, 1] : [1, 0.2]
+  );
+  const headlineRotateX = useTransform(
+    scrollYProgress,
+    [0, 0.65, 1],
+    shouldReduceMotion ? [0, 0, 0] : [0, -5, -11]
+  );
+  const bottomY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [0, -18]
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <section
+        ref={heroRef}
         aria-label="Pixiola Hero"
         className="relative w-full overflow-x-clip bg-pixiola-bg-white pb-4 sm:pb-6 lg:pb-8 [--hero-step:70px] sm:[--hero-step:80px] md:[--hero-step:88px] lg:[--hero-step:96px] xl:[--hero-step:104px]"
       >
@@ -102,28 +157,54 @@ export default function HeroSection() {
           {/* Foreground hero content */}
           <div className="relative z-10 mx-auto flex w-full max-w-[1640px] flex-1 flex-col justify-between px-5 pt-9 sm:px-8 sm:pt-11 md:px-10 lg:px-14 lg:pt-14 xl:px-16">
             {/* Top-left headline */}
-            <motion.h1
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
-              className="font-heading text-[clamp(1.65rem,6.4vw,2.4rem)] leading-[1.09] font-normal tracking-[-0.03em] text-white uppercase sm:text-[clamp(1.95rem,3.9vw,4rem)]"
+            <motion.div
+              style={{
+                y: headlineY,
+                opacity: headlineOpacity,
+                rotateX: headlineRotateX,
+                transformPerspective: 1000,
+                transformOrigin: "center bottom",
+              }}
+              className="will-change-transform"
             >
-              <span className="block sm:whitespace-nowrap">
-                WE HELP YOU <AnimatedHighlight>ATTRACT</AnimatedHighlight>
-              </span>
-              <span className="block sm:whitespace-nowrap">
-                THE RIGHT{" "}
-                <AnimatedHighlight delay={0.8}>
-                  TRADE SHOW BUYERS.
-                </AnimatedHighlight>
-              </span>
-            </motion.h1>
+              <motion.h1
+                initial={{
+                  opacity: 0,
+                  y: 18,
+                  rotateX: shouldReduceMotion ? 0 : 14,
+                  z: shouldReduceMotion ? 0 : -50,
+                }}
+                animate={{ opacity: 1, y: 0, rotateX: 0, z: 0 }}
+                transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+                style={{ transformPerspective: 900, transformOrigin: "center bottom" }}
+                className="font-heading text-[clamp(1.65rem,6.4vw,2.4rem)] leading-[1.09] font-semibold tracking-[-0.03em] text-white uppercase sm:text-[clamp(1.95rem,3.9vw,4rem)]"
+              >
+                <span className="block sm:whitespace-nowrap">
+                  WE HELP YOU{" "}
+                  <AnimatedHighlight reducedMotion={shouldReduceMotion ?? false}>
+                    ATTRACT
+                  </AnimatedHighlight>
+                </span>
+                <span className="block sm:whitespace-nowrap">
+                  THE RIGHT{" "}
+                  <AnimatedHighlight
+                    delay={0.8}
+                    reducedMotion={shouldReduceMotion ?? false}
+                  >
+                    TRADE SHOW BUYERS.
+                  </AnimatedHighlight>
+                </span>
+              </motion.h1>
+            </motion.div>
 
             {/* Intentional clean black negative space */}
             <div className="min-h-[110px] flex-1 sm:min-h-[140px] md:min-h-[160px] lg:min-h-[180px]" />
 
             {/* Bottom bar: service labels (bottom-left), wordmark & CTA (bottom-right) */}
-            <div className="relative flex flex-col md:flex-row md:items-end md:justify-between">
+            <motion.div
+              style={{ y: bottomY }}
+              className="relative flex flex-col will-change-transform md:flex-row md:items-end md:justify-between"
+            >
               {/* Service labels inside lower-left lobe on md+, wrapping cleanly on mobile */}
               <motion.ul
                 aria-label="Pixiola services"
@@ -224,7 +305,7 @@ export default function HeroSection() {
                   </motion.a>
                 </motion.div>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>

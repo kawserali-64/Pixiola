@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image, { type StaticImageData } from "next/image";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import { ArrowLeft, ArrowRight, Plus, X } from "lucide-react";
 
 import ikramImg from "../../../public/TeamPhotos/Cinematic portrait in burnt orange (3).png";
@@ -138,65 +146,98 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 interface TeamCardProps {
   member: TeamMember;
   index: number;
+  shouldReduceMotion: boolean;
+  parallaxY?: MotionValue<number>;
   onSelect: () => void;
 }
 
-function TeamCard({ member, index, onSelect }: TeamCardProps) {
+function TeamCard({
+  member,
+  index,
+  shouldReduceMotion,
+  parallaxY,
+  onSelect,
+}: TeamCardProps) {
   return (
-    <motion.button
-      type="button"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{
-        duration: 0.55,
-        delay: Math.min(index * 0.06, 0.3),
-        ease: EASE_OUT_EXPO,
-      }}
-      onClick={onSelect}
-      aria-label={`View ${member.name}, ${member.role} details`}
-      className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[22px] bg-[#0B0603] text-left ring-1 ring-black/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-14px_rgba(243,107,33,0.28)] hover:ring-pixiola-orange/70 focus-visible:ring-2 focus-visible:ring-pixiola-orange sm:rounded-[24px] lg:rounded-[26px]"
-    >
-      <Image
-        src={member.image}
-        alt={`${member.name} — ${member.role}`}
-        fill
-        sizes="(max-width: 640px) 92vw, (max-width: 768px) 46vw, 31vw"
-        className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-      />
-
-      {/* Bottom dark gradient scrim for crisp name & role legibility */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-black/95 via-black/45 to-transparent"
-      />
-
-      {/* Subtle hover indicator badge */}
-      <span
-        aria-hidden="true"
-        className="absolute top-3.5 right-3.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:bg-pixiola-orange group-hover:opacity-100 sm:top-4 sm:right-4 sm:h-9 sm:w-9"
+    <div style={{ perspective: 1200 }}>
+      <motion.div
+        style={parallaxY ? { y: parallaxY } : undefined}
+        className={parallaxY ? "will-change-transform" : undefined}
       >
-        <Plus className="h-4 w-4" />
-      </span>
+        <motion.button
+          type="button"
+          initial={{
+            opacity: 0,
+            y: 24,
+            rotateX: shouldReduceMotion ? 0 : 14,
+            rotateY: shouldReduceMotion ? 0 : ((index % 3) - 1) * 8,
+            z: shouldReduceMotion ? 0 : -65,
+          }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0, rotateY: 0, z: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{
+            duration: 0.65,
+            delay: Math.min(index * 0.06, 0.3),
+            ease: EASE_OUT_EXPO,
+          }}
+          onClick={onSelect}
+          aria-label={`View ${member.name}, ${member.role} details`}
+          className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-[22px] bg-[#0B0603] text-left ring-1 ring-black/10 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-14px_rgba(243,107,33,0.28)] hover:ring-pixiola-orange/70 focus-visible:ring-2 focus-visible:ring-pixiola-orange sm:rounded-[24px] lg:rounded-[26px]"
+        >
+          <Image
+            src={member.image}
+            alt={`${member.name} — ${member.role}`}
+            fill
+            sizes="(max-width: 640px) 92vw, (max-width: 768px) 46vw, 31vw"
+            className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+          />
 
-      {/* Name & role */}
-      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 lg:p-6">
-        <p className="font-heading text-sm leading-tight font-medium tracking-[0.02em] text-white uppercase sm:text-base lg:text-[17px]">
-          {member.name}
-        </p>
-        <p className="mt-1 text-[10px] font-medium tracking-[0.06em] text-white/75 uppercase sm:text-[11px]">
-          {member.role}
-        </p>
-      </div>
-    </motion.button>
+          {/* Bottom dark gradient scrim for crisp name & role legibility */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-black/95 via-black/45 to-transparent"
+          />
+
+          {/* Subtle hover indicator badge */}
+          <span
+            aria-hidden="true"
+            className="absolute top-3.5 right-3.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:bg-pixiola-orange group-hover:opacity-100 sm:top-4 sm:right-4 sm:h-9 sm:w-9"
+          >
+            <Plus className="h-4 w-4" />
+          </span>
+
+          {/* Name & role */}
+          <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 lg:p-6">
+            <p className="font-heading text-sm leading-tight font-medium tracking-[0.02em] text-white uppercase sm:text-base lg:text-[17px]">
+              {member.name}
+            </p>
+            <p className="mt-1 text-[10px] font-medium tracking-[0.06em] text-white/75 uppercase sm:text-[11px]">
+              {member.role}
+            </p>
+          </div>
+        </motion.button>
+      </motion.div>
+    </div>
   );
 }
 
 export default function TeamSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const founder = TEAM_MEMBERS[0];
   const restMembers = TEAM_MEMBERS.slice(1);
   const total = TEAM_MEMBERS.length;
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const midColY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [24, -24]
+  );
 
   useEffect(() => {
     if (selectedIndex === null) return;
@@ -219,6 +260,7 @@ export default function TeamSection() {
   return (
     <MotionConfig reducedMotion="user">
       <section
+        ref={sectionRef}
         aria-label="Pixiola Team"
         className="w-full bg-pixiola-bg-white pt-10 pb-20 sm:pt-14 sm:pb-24 md:pt-16 md:pb-28 lg:pt-20 lg:pb-32"
       >
@@ -228,16 +270,26 @@ export default function TeamSection() {
             <TeamCard
               member={founder}
               index={0}
+              shouldReduceMotion={shouldReduceMotion ?? false}
               onSelect={() => setSelectedIndex(0)}
             />
 
             {/* Row 1, Cols 2-3: Editorial statement matching reference */}
             <div className="order-first flex items-start pb-4 sm:order-none sm:col-span-1 sm:pb-0 md:col-span-2 md:pl-8 lg:pl-14 xl:pl-20">
               <motion.p
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{
+                  opacity: 0,
+                  y: 18,
+                  rotateX: shouldReduceMotion ? 0 : 10,
+                  z: shouldReduceMotion ? 0 : -35,
+                }}
+                whileInView={{ opacity: 1, y: 0, rotateX: 0, z: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+                style={{
+                  transformPerspective: 900,
+                  transformOrigin: "left bottom",
+                }}
                 className="font-heading max-w-[440px] text-[clamp(1.125rem,3.4vw,1.375rem)] leading-[1.22] font-normal tracking-[-0.02em] text-[#4A4A4A] uppercase sm:max-w-[480px] sm:text-[clamp(1.15rem,2vw,1.45rem)] lg:max-w-[540px] lg:text-[clamp(1.25rem,1.75vw,1.6875rem)]"
               >
                 REAL PEOPLE, STRATEGIC THINKING, AND ORIGINAL WORK BUILT AROUND
@@ -251,6 +303,8 @@ export default function TeamSection() {
                 key={member.id}
                 member={member}
                 index={idx + 1}
+                shouldReduceMotion={shouldReduceMotion ?? false}
+                parallaxY={idx === 1 || idx === 4 ? midColY : undefined}
                 onSelect={() => setSelectedIndex(idx + 1)}
               />
             ))}

@@ -6,8 +6,10 @@ import {
   MotionConfig,
   motion,
   useReducedMotion,
+  useScroll,
+  useTransform,
 } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import waveImg from "../../../public/images/capabilities-wave.png";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -21,8 +23,34 @@ const SERVICE_PHRASES = [
 ] as const;
 
 export default function CapabilitiesSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const [serviceIndex, setServiceIndex] = useState(0);
   const prefersReducedMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const waveScrollY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : [-46, 46]
+  );
+  const waveRotateX = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : [8, -8]
+  );
+  const waveRotateY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [0, 0] : [-7, 7]
+  );
+  const waveScale = useTransform(
+    scrollYProgress,
+    [0, 1],
+    prefersReducedMotion ? [1, 1] : [0.96, 1.04]
+  );
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -39,6 +67,7 @@ export default function CapabilitiesSection() {
   return (
     <MotionConfig reducedMotion="user">
       <section
+        ref={sectionRef}
         aria-label="Full-Service Creative Capabilities"
         className="relative w-full overflow-x-clip bg-pixiola-bg-white pb-6 sm:pb-8 lg:pb-10 [--cap-step:64px] sm:[--cap-step:76px] md:[--cap-step:88px] lg:[--cap-step:98px] xl:[--cap-step:108px]"
       >
@@ -72,7 +101,17 @@ export default function CapabilitiesSection() {
             className="pointer-events-none absolute inset-y-0 right-0 w-[74%] overflow-hidden rounded-br-[28px] sm:w-[75%] sm:rounded-br-[36px] md:w-[74%] md:rounded-br-[44px] lg:w-[75%] xl:rounded-br-[52px]"
           >
             {/* Fixed-size centered rotation stage tilted from top-right down to bottom */}
-            <div className="absolute top-1/2 left-[64%] h-[740px] w-[740px] -translate-x-1/2 -translate-y-1/2 -rotate-[55deg] sm:left-[58%] sm:h-[860px] sm:w-[860px] md:left-[55%] md:h-[960px] md:w-[960px] lg:left-[54%] lg:h-[1080px] lg:w-[1080px]">
+            <motion.div
+              style={{
+                y: waveScrollY,
+                rotateX: waveRotateX,
+                rotateY: waveRotateY,
+                scale: waveScale,
+                transformPerspective: 1000,
+                transformStyle: "preserve-3d",
+              }}
+              className="absolute top-1/2 left-[64%] h-[740px] w-[740px] -translate-x-1/2 -translate-y-1/2 -rotate-[55deg] will-change-transform sm:left-[58%] sm:h-[860px] sm:w-[860px] md:left-[55%] md:h-[960px] md:w-[960px] lg:left-[54%] lg:h-[1080px] lg:w-[1080px]"
+            >
               <motion.div
                 animate={{
                   y: [-5, 5, -5],
@@ -111,14 +150,13 @@ export default function CapabilitiesSection() {
                           fill
                           sizes="(max-width: 768px) 900px, 1200px"
                           className="object-cover select-none"
-                          priority
                         />
                       </div>
                     </div>
                   ))}
                 </motion.div>
               </motion.div>
-            </div>
+            </motion.div>
 
             {/* Soft left-edge fade only behind text column */}
             <div className="pointer-events-none absolute inset-y-0 left-0 w-[30%] bg-gradient-to-r from-pixiola-black via-pixiola-black/60 to-transparent md:w-[20%]" />

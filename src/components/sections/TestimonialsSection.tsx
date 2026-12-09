@@ -1,7 +1,14 @@
 "use client";
 
+import { useRef } from "react";
 import Image from "next/image";
-import { MotionConfig, motion } from "framer-motion";
+import {
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import likeIcon from "../../../public/images/5.png";
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -30,20 +37,58 @@ const TESTIMONIALS = [
 ] as const;
 
 export default function TestimonialsSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const shouldReduceMotion = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+  const thumbScrollY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [18, -22]
+  );
+  const thumbScrollRotate = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [-6, 6]
+  );
+  const thumbScrollRotateX = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [10, -8]
+  );
+  const thumbScrollRotateY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    shouldReduceMotion ? [0, 0] : [-8, 8]
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <section
+        ref={sectionRef}
         aria-label="Client testimonials"
         className="w-full bg-pixiola-bg-white pt-0 pb-20 sm:pb-24 md:pb-28 lg:pb-32"
       >
         <div className="mx-auto w-full max-w-[1640px] px-5 sm:px-8 md:px-10 lg:px-14 xl:px-16">
           <div className="relative">
-            <div className="grid grid-cols-2 gap-y-[70px] sm:gap-y-20 lg:gap-y-24">
+            <div
+              style={{ perspective: 1400, transformStyle: "preserve-3d" }}
+              className="grid grid-cols-2 gap-y-[70px] sm:gap-y-20 lg:gap-y-24"
+            >
               {TESTIMONIALS.map((testimonial, index) => (
                 <motion.article
                   key={testimonial.name}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{
+                    opacity: 0,
+                    y: 24,
+                    rotateX: shouldReduceMotion ? 0 : 12,
+                    rotateY: shouldReduceMotion ? 0 : index % 2 === 0 ? -8 : 8,
+                    z: shouldReduceMotion ? 0 : -55,
+                  }}
+                  whileInView={{ opacity: 1, y: 0, rotateX: 0, rotateY: 0, z: 0 }}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{
                     duration: 0.65,
@@ -79,8 +124,22 @@ export default function TestimonialsSection() {
 
             <motion.div
               aria-hidden="true"
-              initial={{ opacity: 0, scale: 0.62, rotate: 5, y: 22 }}
-              whileInView={{ opacity: 1, scale: 1, rotate: 26, y: 0 }}
+              initial={{
+                opacity: 0,
+                scale: 0.62,
+                rotate: 5,
+                rotateX: shouldReduceMotion ? 0 : 14,
+                z: shouldReduceMotion ? 0 : -45,
+                y: 22,
+              }}
+              whileInView={{
+                opacity: 1,
+                scale: 1,
+                rotate: 26,
+                rotateX: 0,
+                z: 0,
+                y: 0,
+              }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{
                 type: "spring",
@@ -101,20 +160,32 @@ export default function TestimonialsSection() {
                 className="absolute inset-[20%] rounded-full bg-pixiola-orange/15 blur-2xl"
               />
               <motion.div
-                animate={{ y: [0, -7, 0], rotate: [0, 3, 0] }}
-                transition={{
-                  duration: 3.2,
-                  repeat: Infinity,
-                  ease: "easeInOut",
+                style={{
+                  y: thumbScrollY,
+                  rotate: thumbScrollRotate,
+                  rotateX: thumbScrollRotateX,
+                  rotateY: thumbScrollRotateY,
+                  transformPerspective: 900,
+                  transformStyle: "preserve-3d",
                 }}
-                className="relative z-10 h-full w-full"
+                className="relative z-10 h-full w-full will-change-transform"
               >
-                <Image
-                  src={likeIcon}
-                  alt=""
-                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 208px, 220px"
-                  className="h-full w-full scale-x-[-1] object-contain select-none"
-                />
+                <motion.div
+                  animate={{ y: [0, -7, 0], rotate: [0, 3, 0] }}
+                  transition={{
+                    duration: 3.2,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                  className="h-full w-full"
+                >
+                  <Image
+                    src={likeIcon}
+                    alt=""
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 208px, 220px"
+                    className="h-full w-full scale-x-[-1] object-contain select-none"
+                  />
+                </motion.div>
               </motion.div>
             </motion.div>
           </div>
