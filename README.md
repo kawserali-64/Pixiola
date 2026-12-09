@@ -18,6 +18,19 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Project inquiry email
+
+The inquiry form sends email through Gmail SMTP without redirecting the visitor.
+
+To enable delivery locally:
+
+1. Copy `.env.example` to `.env.local` if the local file does not already exist.
+2. Enable 2-Step Verification on the Gmail account in `GMAIL_USER`, create a Google App Password, and set it as `GMAIL_APP_PASSWORD`.
+3. Keep `INQUIRY_TO_EMAIL` set to the inbox that should receive project inquiries.
+4. Restart the development server.
+
+Set the same server-only environment variables in your deployment settings. Keep the App Password secret, do not use your regular Gmail password, and never prefix it with `NEXT_PUBLIC_`.
+
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
 ## Learn More
