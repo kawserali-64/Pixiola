@@ -80,6 +80,7 @@ export default function ProjectInquirySection() {
   return (
     <MotionConfig reducedMotion="user">
       <section
+        id="contact"
         aria-labelledby="project-inquiry-heading"
         className="w-full bg-pixiola-bg-white pt-4 pb-20 sm:pt-8 sm:pb-24 md:pb-28 lg:pb-32"
       >
