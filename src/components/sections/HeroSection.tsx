@@ -206,8 +206,8 @@ export default function HeroSection() {
                   }}
                   className="flex h-[var(--hero-step)] items-center justify-end"
                 >
-                  <motion.button
-                    type="button"
+                  <motion.a
+                    href="#contact"
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.985 }}
                     transition={{ duration: 0.2, ease: "easeOut" }}
@@ -221,7 +221,7 @@ export default function HeroSection() {
                       <AnimatedOrangeCore duration={3.6} />
                       <ArrowRight className="relative z-10 h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 lg:h-[18px] lg:w-[18px]" />
                     </span>
-                  </motion.button>
+                  </motion.a>
                 </motion.div>
               </div>
             </div>
